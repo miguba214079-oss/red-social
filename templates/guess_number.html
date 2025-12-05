@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    {% extends 'base.html' %}  <!-- Hereda base.html -->
+{% block title %}Adivina el Número{% endblock %}  <!-- Título de página -->
+{% block content %}
+<div class="d-flex flex-column align-items-center">  <!-- Contenedor centrado verticalmente -->
+  <h2 class="mb-3 text-center">Adivina el Número</h2>  <!-- Título centrado y margen -->
+  <p class="text-center">Elige un número entre 1 y 100. ¡Tienes que adivinarlo!</p>  <!-- Instrucciones -->
+
+  <!-- Input responsivo con tamaños adaptativos -->
+  <div class="mb-3 w-75 w-sm-50 w-md-25">
+    <input type="number" id="guessInput" class="form-control form-control-lg" placeholder="Tu número" min="1" max="100" />
+  </div>
+
+  <!-- Botón grande y llamativo -->
+  <button id="guessBtn" class="btn btn-success btn-lg mb-3 px-5 fw-semibold">Adivinar</button>
+
+  <!-- Mensajes resultado y contador de intentos -->
+  <p id="resultMsg" class="fs-5 fw-semibold text-center"></p>
+  <p id="attempts" class="fs-6 text-center">Intentos: 0</p>
+</div>
+
+<script>
+const secretNumber = Math.floor(Math.random() * 100) + 1;  // Número aleatorio
+let attempts = 0;
+
+document.getElementById('guessBtn').addEventListener('click', () => {
+    const guessInput = document.getElementById('guessInput');
+    const guess = Number(guessInput.value);
+    const resultMsg = document.getElementById('resultMsg');
+    const attemptsEl = document.getElementById('attempts');
+
+    if (!guess || guess < 1 || guess > 100) {  // Validar entrada
+        resultMsg.textContent = 'Por favor, ingresa un número válido entre 1 y 100.';
+        resultMsg.style.color = 'red';
+        return;
+    }
+
+    attempts++;
+    if (guess === secretNumber) {  // Acierto
+        resultMsg.textContent = `¡Correcto! El número era ${secretNumber}. Lo lograste en ${attempts} intento(s). 🎉`;
+        resultMsg.style.color = '#28a745';  // Verde
+        attemptsEl.textContent = `Intentos: ${attempts}`;
+        document.getElementById('guessBtn').disabled = true;  // Deshabilitar botón
+    } else if (guess < secretNumber) {  // Muy bajo
+        resultMsg.textContent = 'Demasiado bajo. Intenta un número más alto.';
+        resultMsg.style.color = '#fd7e14';  // Naranja
+        attemptsEl.textContent = `Intentos: ${attempts}`;
+    } else {  // Muy alto
+        resultMsg.textContent = 'Demasiado alto. Intenta un número más bajo.';
+        resultMsg.style.color = '#fd7e14';
+        attemptsEl.textContent = `Intentos: ${attempts}`;
+    }
+});
+</script>
+
+<!-- Botón para volver a juegos -->
+<a href="{{ url_for('games') }}" class="btn btn-outline-warning mt-4">Volver a Juegos</a>
+{% endblock %}
+</body>
+</html>

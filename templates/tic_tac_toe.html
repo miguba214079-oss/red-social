@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+<body>
+  {% extends 'base.html' %}  <!-- Hereda base.html -->
+{% block title %}Tic Tac Toe{% endblock %}  <!-- Título pestaña -->
+{% block content %}
+<h2>Tic Tac Toe</h2>
+<p>Juega contra otro jugador. Haz clic para poner tu marca.</p>
+
+<!-- Tablero con display flex y flex-wrap para responsividad -->
+<div id="game" class="d-flex flex-wrap mx-auto" style="max-width: 320px; margin-bottom: 20px;">
+  {% for i in range(9) %}
+  <div class="border border-primary d-flex align-items-center justify-content-center" style="width: 100px; height: 100px; font-size: 3rem; cursor: pointer;" data-pos="{{ i }}"></div>
+  {% endfor %}
+</div>
+
+<p id="status" class="text-primary fs-5 fw-semibold text-center"></p>  <!-- Estado del juego -->
+<button id="resetBtn" class="btn btn-primary d-block mx-auto mt-3 px-4 fw-bold">Reiniciar Juego</button>
+
+<script>
+// Variables del juego
+const board = Array(9).fill(null);
+let turn = 'X';
+const gameDivs = document.querySelectorAll('#game > div');
+const statusEl = document.getElementById('status');
+const winningCombos = [
+  [0,1,2],[3,4,5],[6,7,8],
+  [0,3,6],[1,4,7],[2,5,8],
+  [0,4,8],[2,4,6]
+];
+
+// Función para verificar ganador
+function checkWinner() {
+  for (const combo of winningCombos) {
+    const [a,b,c] = combo;
+    if (board[a] && board[a] === board[b] && board[a] === board[c]) return board[a];
+  }
+  if (board.every(cell => cell)) return 'Draw';  // Empate si tablero lleno
+  return null;
+}
+
+// Actualizar estado y mensaje
+function updateStatus() {
+  const winner = checkWinner();
+  if (winner === 'Draw') {
+    statusEl.textContent = '¡Empate!';
+  } else if (winner) {
+    statusEl.textContent = `¡Jugador ${winner} ganó!`;
+  } else {
+    statusEl.textContent = `Turno de ${turn}`;
+  }
+}
+
+// Reiniciar juego
+function resetGame() {
+  board.fill(null);
+  gameDivs.forEach(div => (div.textContent = ''));
+  turn = 'X';
+  updateStatus();
+}
+
+// Evento click en cada casilla
+gameDivs.forEach(div => {
+  div.addEventListener('click', () => {
+    const pos = parseInt(div.dataset.pos);
+    if (board[pos] || checkWinner()) return;  // Ignorar si ocupado o juego terminado
+    board[pos] = turn;
+    div.textContent = turn;
+    if (!checkWinner()) {
+      turn = turn === 'X' ? 'O' : 'X';  // Cambiar turno
+    }
+    updateStatus();
+  });
+});
+
+// Botón reiniciar
+document.getElementById('resetBtn').addEventListener('click', resetGame);
+updateStatus();  // Inicializar estado
+</script>
+
+<!-- Botón volver a juegos -->
+<a href="{{ url_for('games') }}" class="btn btn-outline-primary mt-3 d-block mx-auto w-auto">Volver a Juegos</a>
+{% endblock %}
+</body>
+</html>

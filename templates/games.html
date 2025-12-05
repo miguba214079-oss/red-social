@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    {% extends 'base.html' %}  <!-- Hereda base.html -->
+{% block title %}Juegos{% endblock %}  <!-- Título pestaña -->
+{% block content %}
+<h2>Juegos disponibles</h2>
+<div class="list-group">  <!-- Lista responsiva con Bootstrap -->
+    <a href="{{ url_for('tic_tac_toe') }}" class="list-group-item list-group-item-action">Tres en Raya (Tic Tac Toe)</a>
+    <a href="{{ url_for('rock_paper_scissors') }}" class="list-group-item list-group-item-action">Piedra, Papel o Tijeras</a>
+    <a href="{{ url_for('memory') }}" class="list-group-item list-group-item-action">Juego de Memoria</a>
+    <a href="{{ url_for('guess_number') }}" class="list-group-item list-group-item-action">Adivina el Número</a>
+</div>
+{% endblock %}
+</body>
+</html>

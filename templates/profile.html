@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <!-- templates/profile.html -->
+    {% extends 'base.html' %}
+    {% block title %}Perfil{% endblock %}
+    {% block content %}
+    <h2 class="mb-3">Perfil de {{ user.username }}</h2>
+    <div class="mb-4">
+        <p><strong>Email:</strong> {{ user.email }}</p>
+        <p><strong>Publicaciones:</strong> {{ user.posts|length }}</p>
+    </div>
+    <h4>Insignias ganadas</h4>
+    {% if badges %}
+    <ul class="list-group mb-3">
+        {% for badge in badges %}
+        <li class="list-group-item border border-primary text-primary fw-bold">{{ badge.name }}</li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p>No has ganado insignias aún. ¡Participa más para obtenerlas!</p>
+    {% endif %}
+    <a href="{{ url_for('index') }}" class="btn btn-outline-primary">Volver a Inicio</a>
+    {% endblock %}
+</body>
+</html>

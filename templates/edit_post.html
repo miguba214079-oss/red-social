@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <!-- templates/edit_post.html -->
+
+{% extends 'base.html' %}
+{% block title %}Editar publicación{% endblock %}
+{% block content %}
+<h2 class="mb-3">Editar publicación</h2>
+<form method="POST" enctype="multipart/form-data" novalidate>
+    <div class="mb-3">
+        <label for="content" class="form-label">Contenido</label>
+        <textarea class="form-control" id="content" name="content" rows="4">{{ post.content }}</textarea>
+    </div>
+    <div class="mb-3">
+        <label for="media" class="form-label">Subir imagen, video o audio (opcional para reemplazar)</label>
+        <input class="form-control" type="file" id="media" name="media" accept="image/*,video/mp4,audio/*" />
+    </div>
+    {% if post.media_url %}
+    <div class="mb-3">
+        <label>Archivo actual:</label><br/>
+        {% if post.media_type == 'image' %}
+            <img src="{{ post.media_url }}" alt="Media" style="max-width: 300px;">
+        {% elif post.media_type == 'video' %}
+            <video controls width="300"><source src="{{ post.media_url }}" type="video/mp4"></video>
+        {% elif post.media_type == 'audio' %}
+            <audio controls><source src="{{ post.media_url }}" type="audio/mpeg"></audio>
+        {% endif %}
+    </div>
+    {% endif %}
+    <button type="submit" class="btn btn-primary">Guardar cambios</button>
+    <a href="{{ url_for('index') }}" class="btn btn-secondary ms-2">Cancelar</a>
+</form>
+{% endblock %}
+</body>
+</html>

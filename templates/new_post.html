@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <!-- templates/new_post.html -->
+
+{% extends 'base.html' %}
+{% block title %}Nueva publicación{% endblock %}
+{% block content %}
+<h2 class="mb-3">Crear nueva publicación</h2>
+<form method="POST" enctype="multipart/form-data" novalidate>
+    <div class="mb-3">
+        <label for="content" class="form-label">Contenido</label>
+        <textarea class="form-control" id="content" name="content" rows="4" placeholder="Comparte texto..."></textarea>
+    </div>
+    <div class="mb-3">
+        <label for="media" class="form-label">Subir imagen, video o audio</label>
+        <input class="form-control" type="file" id="media" name="media" accept="image/*,video/mp4,audio/*" />
+    </div>
+    <button type="submit" class="btn btn-primary">Publicar</button>
+    <a href="{{ url_for('index') }}" class="btn btn-secondary ms-2">Cancelar</a>
+</form>
+{% endblock %}
+</body>
+</html>

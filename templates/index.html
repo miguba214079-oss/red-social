@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+<!-- templates/index.html -->
+
+{% extends 'base.html' %}
+{% block title %}Inicio{% endblock %}
+
+{% block content %}
+<h2>Bienvenido, {{ user.username }}</h2>
+
+<a href="{{ url_for('new_post') }}" class="btn btn-primary mb-3">Nueva publicación</a>
+
+{% for post in posts %}
+<div class="card mb-4">
+    <div class="card-body">
+        <p>{{ post.content }}</p>
+
+        {% if post.media_url %}
+            {% if post.media_type == 'image' %}
+                <img src="{{ post.media_url }}" alt="Media" style="max-width: 400px;">
+            {% elif post.media_type == 'video' %}
+                <video controls width="400">
+                    <source src="{{ post.media_url }}" type="video/mp4">
+                    Tu navegador no soporta video HTML5.
+                </video>
+            {% elif post.media_type == 'audio' %}
+                <audio controls>
+                    <source src="{{ post.media_url }}" type="audio/mpeg">
+                    Tu navegador no soporta audio HTML5.
+                </audio>
+            {% endif %}
+        {% endif %}
+
+        <small class="text-muted">Publicado por {{ post.author.username }} el {{ post.timestamp.strftime('%d/%m/%Y %H:%M') }}</small>
+
+        {% if user.id == post.user_id %}
+            <div class="mt-2">
+                <a href="{{ url_for('edit_post', post_id=post.id) }}" class="btn btn-sm btn-outline-primary">Editar</a>
+                <form action="{{ url_for('delete_post', post_id=post.id) }}" method="POST" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Eliminar esta publicación?');">Eliminar</button>
+                </form>
+            </div>
+        {% endif %}
+
+        <!-- Reactions display -->
+        <div class="mt-3">
+            <strong>Reacciones:</strong>
+            <span id="reactions-count-{{ post.id }}">
+                {% set reaction_counts = {} %}
+                {% for reaction in post.reactions %}
+                    {% set reaction_counts = reaction_counts.update({reaction.emoji: (reaction_counts.get(reaction.emoji, 0) + 1)}) or reaction_counts %}
+                {% endfor %}
+                {% for emoji, count in reaction_counts.items() %}
+                    {{ emoji }} {{ count }}&nbsp;
+                {% endfor %}
+            </span>
+        </div>
+
+        <!-- Reaction buttons -->
+        <div class="mt-2">
+            {% for emoji in ['👍', '❤️', '😂', '😮', '😢', '👎'] %}
+                <button class="btn btn-sm btn-outline-secondary reaction-btn" data-post-id="{{ post.id }}" data-emoji="{{ emoji }}">{{ emoji }}</button>
+            {% endfor %}
+        </div>
+
+        <!-- Comments -->
+        <div class="mt-3">
+            <strong>Comentarios:</strong>
+            <ul class="list-unstyled">
+                {% for comment in post.comments %}
+                <li>
+                    <small><strong>{{ comment.user.username }}</strong> dijo:</small>
+                    <p>{{ comment.content }}</p>
+                    <small class="text-muted">{{ comment.timestamp.strftime('%d/%m/%Y %H:%M') }}</small>
+                </li>
+                {% else %}
+                <li><em>No hay comentarios aún.</em></li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- New comment form -->
+        <form action="{{ url_for('new_comment') }}" method="POST" class="mt-3">
+            <input type="hidden" name="post_id" value="{{ post.id }}">
+            <div class="input-group">
+                <input type="text" name="content" class="form-control" placeholder="Escribe un comentario..." required>
+                <button class="btn btn-primary" type="submit">Comentar</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% else %}
+<p>No hay publicaciones aún.</p>
+{% endfor %}
+
+<script>
+document.querySelectorAll('.reaction-btn').forEach(button => {
+    button.addEventListener('click', () => {
+        const postId = button.getAttribute('data-post-id');
+        const emoji = button.getAttribute('data-emoji');
+        fetch('{{ url_for("reaction") }}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ post_id: postId, emoji: emoji })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.counts) {
+                let countsHtml = '';
+                for (const [e, c] of Object.entries(data.counts)) {
+                    countsHtml += `${e} ${c} &nbsp;`;
+                }
+                document.getElementById('reactions-count-' + postId).innerHTML = countsHtml;
+            }
+        });
+    });
+});
+</script>
+
+{% endblock %}
+</body>
+</html>

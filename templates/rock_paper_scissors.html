@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+       {% extends 'base.html' %}  <!-- Hereda base.html -->
+{% block title %}Piedra, Papel o Tijera{% endblock %}  <!-- Título pestaña -->
+{% block content %}
+<h2>Piedra, Papel o Tijera</h2>
+<p>Juega contra la computadora. Elige tu jugada:</p>
+
+<div>
+    <!-- Botones de opciones con clases Bootstrap para color y espaciado -->
+    <button class="btn btn-primary choice-btn me-2 mb-2" data-choice="piedra">✊ Piedra</button>
+    <button class="btn btn-primary choice-btn me-2 mb-2" data-choice="papel">✋ Papel</button>
+    <button class="btn btn-primary choice-btn mb-2" data-choice="tijera">✌️ Tijera</button>
+</div>
+
+<p id="result" class="mt-3 text-primary fs-5 fw-semibold"></p>
+
+<script>
+const choices = ['piedra', 'papel', 'tijera'];
+const resultEl = document.getElementById('result');
+document.querySelectorAll('.choice-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const userChoice = btn.dataset.choice;
+        const computerChoice = choices[Math.floor(Math.random() * 3)];
+        let resultText = `Computadora eligió ${computerChoice}. `;
+
+        if (userChoice === computerChoice) {
+            resultText += 'Es un empate.';
+        } else if (
+            (userChoice === 'piedra' && computerChoice === 'tijera') ||
+            (userChoice === 'papel' && computerChoice === 'piedra') ||
+            (userChoice === 'tijera' && computerChoice === 'papel')
+        ) {
+            resultText += '¡Ganaste!';
+        } else {
+            resultText += 'Perdiste.';
+        }
+        resultEl.textContent = resultText;
+    });
+});
+</script>
+
+<!-- Botón volver a juegos con estilo outline -->
+<a href="{{ url_for('games') }}" class="btn btn-outline-primary mt-3">Volver a Juegos</a>
+{% endblock %}
+</body>
+</html>
